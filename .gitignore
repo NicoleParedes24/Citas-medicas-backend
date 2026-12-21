@@ -11,3 +11,5 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+DISENO_BACKEND.md
+VISION.md
