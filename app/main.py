@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.core.database import init_models
 from app.core.exceptions import registrar_manejadores
+from app.core.response import ResponseRest, success_response
 from app.modules.certificados.controller import router as certificados_router
 from app.modules.citas.controller import public_router as citas_public_router
 from app.modules.citas.controller import router as citas_router
@@ -36,6 +37,6 @@ app.include_router(finanzas_router)
 app.include_router(reportes_router)
 
 
-@app.get("/health", tags=["Sistema"], summary="Comprobar estado del backend")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+@app.get("/health", tags=["Sistema"], response_model=ResponseRest, summary="Comprobar estado del backend")
+def health() -> ResponseRest:
+    return success_response({"status": "ok"})

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -51,3 +51,8 @@ def registrar_manejadores(app: FastAPI) -> None:
         campo = ".".join(str(parte) for parte in detalle.get("loc", []) if parte != "body") or None
         mensaje = detalle.get("msg", "Los datos enviados no son válidos")
         return JSONResponse(status_code=422, content=_error(422, mensaje, campo))
+
+    @app.exception_handler(HTTPException)
+    async def http_error_handler(_: Request, exc: HTTPException) -> JSONResponse:
+        mensaje = exc.detail if isinstance(exc.detail, str) else "La solicitud no se pudo completar"
+        return JSONResponse(status_code=exc.status_code, content=_error(exc.status_code, mensaje))

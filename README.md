@@ -17,6 +17,8 @@ Backend para el sistema de gestión de citas médicas. La base compartida es Pos
 5. Inicia el servidor: `uvicorn app.main:app --reload`.
 6. Abre `http://localhost:8000/docs`.
 
+Para ejecutar las pruebas: `pytest`.
+
 La base es compartida. No ejecutes `reset_db.py` ni borres tablas sin coordinarlo con todo el grupo.
 
 ## Organización
