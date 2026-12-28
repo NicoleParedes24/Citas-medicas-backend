@@ -59,3 +59,10 @@ def test_al_arrancar_se_crean_las_tablas():
         with TestClient(app):
             pass
     crear.assert_called_once_with(bind=database.engine)
+
+
+@pytest.mark.parametrize("metodo, ruta, codigo", [("GET", "/no-existe", 404), ("DELETE", "/health", 405)])
+def test_errores_de_enrutado_usan_el_mismo_formato(cliente, metodo, ruta, codigo):
+    respuesta = cliente.request(metodo, ruta)
+    assert respuesta.status_code == codigo
+    assert respuesta.json()["errors"][0]["codigo"] == codigo
