@@ -12,6 +12,9 @@ PERMISOS_BASE = {
     "permisos": ["listar", "crear"],
     "plan-cuentas": ["listar", "crear", "actualizar"],
     "pacientes": ["listar", "crear", "ver", "actualizar"],
+    # Kenneth — Consultas y Certificados
+    "consultas": ["crear", "listar", "ver", "actualizar", "finalizar"],
+    "certificados": ["crear", "ver"],
 }
 
 
