@@ -1,0 +1,12 @@
+# Cobertura de la base, configuración y pacientes.
+[run]
+source = app
+data_file = .coverage
+
+[report]
+include =
+    app/core/*
+    app/main.py
+    app/modules/configuracion/*
+    app/modules/pacientes/*
+show_missing = true

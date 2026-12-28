@@ -1,8 +1,15 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class ORMModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+
+def validar_largo_clave(value: str | None) -> str | None:
+    # bcrypt solo admite 72 bytes; las tildes y la ñ ocupan dos.
+    if value is not None and len(value.encode()) > 72:
+        raise ValueError("La contraseña no puede superar los 72 bytes")
+    return value
 
 
 class PerfilCreate(BaseModel):
@@ -37,11 +44,23 @@ class UsuarioCreate(BaseModel):
     email: EmailStr
     perfil_id: int | None = None
 
+    _largo_clave = field_validator("password")(validar_largo_clave)
+
 
 class UsuarioUpdate(BaseModel):
     username: str | None = Field(default=None, min_length=3, max_length=80)
     email: EmailStr | None = None
     password: str | None = Field(default=None, min_length=8, max_length=128)
+
+    _largo_clave = field_validator("password")(validar_largo_clave)
+
+    @field_validator("username", "email")
+    @classmethod
+    def no_admite_null(cls, value):
+        # Se puede omitir el campo, pero no vaciarlo: la base lo exige.
+        if value is None:
+            raise ValueError("El campo no puede ser null")
+        return value
 
 
 class EstadoUsuarioUpdate(BaseModel):
@@ -81,6 +100,14 @@ class PlanCuentaUpdate(BaseModel):
     nombre: str | None = Field(default=None, min_length=1, max_length=150)
     tipo: str | None = Field(default=None, min_length=1, max_length=50)
     es_imputable: bool | None = None
+
+    @field_validator("nombre", "tipo", "es_imputable")
+    @classmethod
+    def no_admite_null(cls, value):
+        # Se puede omitir el campo, pero no vaciarlo: la base lo exige.
+        if value is None:
+            raise ValueError("El campo no puede ser null")
+        return value
 
 
 class PlanCuentaResponse(ORMModel):

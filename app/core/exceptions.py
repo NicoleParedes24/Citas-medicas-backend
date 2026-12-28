@@ -1,6 +1,7 @@
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 
 
 class ErrorAplicacion(Exception):
@@ -55,4 +56,4 @@ def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(HTTPException)
     async def http_error_handler(_: Request, exc: HTTPException) -> JSONResponse:
         mensaje = exc.detail if isinstance(exc.detail, str) else "La solicitud no se pudo completar"
-        return JSONResponse(status_code=exc.status_code, content=_error(exc.status_code, mensaje))
+        return JSONResponse(status_code=exc.status_code, content=_error(exc.status_code, mensaje), headers=exc.headers)

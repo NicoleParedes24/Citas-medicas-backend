@@ -13,7 +13,7 @@ class ConfiguracionService:
 
     def login(self, username: str, password: str) -> str:
         usuario = self.repo.get_usuario_username(username)
-        if not usuario or not verify_password(password, usuario.password_hash):
+        if not usuario or len(password.encode()) > 72 or not verify_password(password, usuario.password_hash):
             raise NoAutorizadoError("Usuario o contraseña incorrectos")
         if not usuario.activo:
             raise NoAutorizadoError("El usuario está inactivo")

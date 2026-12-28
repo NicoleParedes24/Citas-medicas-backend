@@ -41,6 +41,14 @@ class PacienteUpdate(BaseModel):
     direccion: str | None = Field(default=None, max_length=255)
     datos_facturacion_tercero: DatosFacturacionTerceroInput | None = None
 
+    @field_validator("nombres", "apellidos")
+    @classmethod
+    def no_admite_null(cls, value):
+        # Se puede omitir el campo, pero no vaciarlo: la base lo exige.
+        if value is None:
+            raise ValueError("El campo no puede ser null")
+        return value
+
 
 class DatosFacturacionTerceroResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
