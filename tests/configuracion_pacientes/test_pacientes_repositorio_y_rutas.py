@@ -45,3 +45,23 @@ def test_ruta_de_paciente_inexistente(cliente, cabecera):
     respuesta = cliente.get("/pacientes/99", headers=cabecera("pacientes:ver"))
     assert respuesta.status_code == 404
     assert respuesta.json()["errors"][0]["mensaje"] == "Paciente no encontrado"
+
+
+def test_rutas_crean_listan_consultan_y_modifican(cliente, cabecera):
+    permisos = cabecera("pacientes:crear", "pacientes:listar", "pacientes:ver", "pacientes:actualizar")
+    datos = {"cedula": "0102030405", "nombres": "Ana", "apellidos": "Paz",
+             "datos_facturacion_tercero": {"ruc": "1790000000001", "razon_social": "Empresa"}}
+
+    creado = cliente.post("/pacientes", json=datos, headers=permisos)
+    assert creado.status_code == 201
+    paciente = creado.json()["data"][0]
+    assert paciente["datos_facturacion_tercero"]["razon_social"] == "Empresa"
+
+    listado = cliente.get("/pacientes?apellidos=pa", headers=permisos)
+    assert [p["cedula"] for p in listado.json()["data"]] == ["0102030405"]
+
+    ruta = f"/pacientes/{paciente['id']}"
+    assert cliente.get(ruta, headers=permisos).json()["data"][0]["nombres"] == "Ana"
+    modificado = cliente.put(ruta, json={"telefono": "099"}, headers=permisos)
+    assert modificado.status_code == 200
+    assert modificado.json()["data"][0]["telefono"] == "099"
