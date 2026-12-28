@@ -27,3 +27,9 @@ def test_acepta_datos_de_facturacion_de_un_tercero():
 
 def test_actualizacion_solo_registra_los_campos_enviados():
     assert PacienteUpdate(telefono="099").model_dump(exclude_unset=True) == {"telefono": "099"}
+
+
+@pytest.mark.parametrize("campo", ["nombres", "apellidos"])
+def test_no_permite_vaciar_un_campo_obligatorio(campo):
+    with pytest.raises(ValidationError):
+        PacienteUpdate(**{campo: None})

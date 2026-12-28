@@ -54,6 +54,14 @@ class UsuarioUpdate(BaseModel):
 
     _largo_clave = field_validator("password")(validar_largo_clave)
 
+    @field_validator("username", "email")
+    @classmethod
+    def no_admite_null(cls, value):
+        # Se puede omitir el campo, pero no vaciarlo: la base lo exige.
+        if value is None:
+            raise ValueError("El campo no puede ser null")
+        return value
+
 
 class EstadoUsuarioUpdate(BaseModel):
     activo: bool
@@ -92,6 +100,14 @@ class PlanCuentaUpdate(BaseModel):
     nombre: str | None = Field(default=None, min_length=1, max_length=150)
     tipo: str | None = Field(default=None, min_length=1, max_length=50)
     es_imputable: bool | None = None
+
+    @field_validator("nombre", "tipo", "es_imputable")
+    @classmethod
+    def no_admite_null(cls, value):
+        # Se puede omitir el campo, pero no vaciarlo: la base lo exige.
+        if value is None:
+            raise ValueError("El campo no puede ser null")
+        return value
 
 
 class PlanCuentaResponse(ORMModel):

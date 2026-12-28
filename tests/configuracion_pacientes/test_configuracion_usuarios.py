@@ -87,3 +87,9 @@ def test_rechaza_clave_de_mas_de_72_bytes(clave):
 def test_acepta_clave_de_72_bytes(servicio):
     usuario = servicio.crear_usuario(datos(password="a" * 72))
     assert verify_password("a" * 72, usuario.password_hash)
+
+
+@pytest.mark.parametrize("campo", ["username", "email"])
+def test_no_permite_vaciar_un_campo_obligatorio(campo):
+    with pytest.raises(ValidationError):
+        UsuarioUpdate(**{campo: None})
