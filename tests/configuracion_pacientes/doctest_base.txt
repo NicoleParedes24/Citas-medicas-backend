@@ -1,0 +1,17 @@
+La URL que entrega Neon se adapta al driver psycopg2 del proyecto:
+
+>>> from app.core.config import Settings
+>>> Settings.usar_driver_psycopg2("postgresql://u:p@host/db")
+'postgresql+psycopg2://u:p@host/db'
+>>> Settings.usar_driver_psycopg2("postgres://u:p@host/db")
+'postgresql+psycopg2://u:p@host/db'
+>>> Settings.usar_driver_psycopg2("sqlite://")
+'sqlite://'
+
+Las respuestas siempre llevan una lista en "data":
+
+>>> from app.core.response import success_response
+>>> success_response({"id": 1}).model_dump()
+{'data': [{'id': 1}], 'errors': []}
+>>> success_response([1, 2]).data
+[1, 2]
