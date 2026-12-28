@@ -75,3 +75,10 @@ def test_rutas_de_plan_de_cuentas(cliente, cabecera):
     assert cliente.get("/plan-cuentas", headers=permisos).json()["data"] == [cuenta]
     modificada = cliente.put(f"/plan-cuentas/{cuenta['id']}", json={"nombre": "Bancos"}, headers=permisos)
     assert modificada.json()["data"][0]["nombre"] == "Bancos"
+
+
+def test_login_con_clave_demasiado_larga(cliente, db):
+    ConfiguracionService(db).crear_usuario(
+        UsuarioCreate(username="ana", password="clave-segura", email="ana@example.com"))
+    respuesta = cliente.post("/auth/login", json={"username": "ana", "password": "a" * 100})
+    assert respuesta.status_code == 401

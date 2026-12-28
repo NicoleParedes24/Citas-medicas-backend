@@ -74,3 +74,16 @@ def test_cambia_estado_y_asigna_perfil(servicio):
 def test_usuario_inexistente(servicio):
     with pytest.raises(NoEncontradoError):
         servicio.ver_usuario(99)
+
+
+@pytest.mark.parametrize("clave", ["a" * 73, "ñ" * 37])
+def test_rechaza_clave_de_mas_de_72_bytes(clave):
+    with pytest.raises(ValidationError):
+        datos(password=clave)
+    with pytest.raises(ValidationError):
+        UsuarioUpdate(password=clave)
+
+
+def test_acepta_clave_de_72_bytes(servicio):
+    usuario = servicio.crear_usuario(datos(password="a" * 72))
+    assert verify_password("a" * 72, usuario.password_hash)
